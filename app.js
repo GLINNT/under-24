@@ -2,6 +2,8 @@ const U = U24, $ = i => document.getElementById(i), KEY = "under24", blank = () 
 let data = blank(), broken = false, today = U.key(new Date());
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) data = s; } catch { broken = true; }
 let from = U.weekOf(today, data.first);
+// Safari deletes a page's saved data after 7 days without a visit, but not for Home Screen apps.
+const tab = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) && !navigator.standalone;
 function valid(s) {
   const D = /^\d{4}-\d\d-\d\d$/, T = /^\d\d:\d\d$/;
   return !!s && s.v === 1 && [0, 1].includes(s.first) && [s.jobs, s.shifts, s.breaks].every(Array.isArray)
@@ -9,7 +11,7 @@ function valid(s) {
     && s.shifts.every(x => typeof x.id === "string" && typeof x.job === "string" && D.test(x.date) && T.test(x.start) && T.test(x.end) && x.unpaid >= 0)
     && s.breaks.every(b => D.test(b.from) && D.test(b.to));
 }
-function store() { try { localStorage.setItem(KEY, JSON.stringify(data)); broken = false; } catch { broken = true; } draw(); }
+function store() { try { localStorage.setItem(KEY, JSON.stringify(data)); broken = false; } catch { broken = true; } navigator.storage?.persist?.().catch(() => {}); draw(); }
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h && r ? `${h} h ${r} min` : h || !r ? `${h} h` : `${r} min`; };
 const nice = (k, o = { weekday: "short", month: "short", day: "numeric" }) => U.day(k).toLocaleDateString("en-CA", o);
@@ -30,6 +32,7 @@ function draw() {
     + (over ? " Talk to your school's international student office." : "") + (broken ? " Your browser isn't saving this. Private mode can cause that." : "");
   const r = !over && w.busiest.total > U.LIMIT; $("roll").className = r ? "warn" : "";
   $("roll").textContent = r ? `Careful: the 7 days from ${nice(w.busiest.from)} add up to ${hm(w.busiest.total)}.` : "";
+  $("iphone").hidden = !tab; $("moved").hidden = !data.shifts.length;
   const L = $("shifts"); L.replaceChildren(); for (const s of mine()) row(L, `${nice(s.date)}, ${hm(U.length(s))}`, `${job(s.job).name}, ${clock(s.start)} to ${clock(s.end)}${s.unpaid ? `, ${s.unpaid} min unpaid` : ""}`, "shift on " + nice(s.date), () => { data.shifts = data.shifts.filter(x => x !== s); store(); });
   if (!L.children.length) L.append(el("li", "Nothing yet.", "empty"));
   const prev = data.shifts.some(s => U.weekOf(s.date, data.first) === U.add(from, -7)); $("copy").hidden = !prev || mine().length > 0;

@@ -27,5 +27,9 @@ try{
  for(const x of [390,320,1280]){await q("Emulation.setDeviceMetricsOverride",{width:x,height:844,deviceScaleFactor:1,mobile:x<500});ok(await ev("document.documentElement.scrollWidth<=innerWidth"),true,"no sideways scroll at "+x)}
  await ev("scrollTo(0,0)");await shot("5-desktop");
  const axe=process.env.HOME+"/accessibility-report/axe.min.js";if(fs.existsSync(axe)){await ev(fs.readFileSync(axe,"utf8")+";0");const v=await ev(`axe.run().then(r=>r.violations.map(v=>v.id+": "+v.nodes.map(n=>n.target).join(" ")))`);ok(v,[],"accessibility")}
+ const hid=()=>ev(`document.getElementById("iphone").hidden`);ok(await hid(),true,"no iPhone notice elsewhere");
+ await q("Emulation.setUserAgentOverride",{userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Version/18.5 Mobile/15E148 Safari/604.1",platform:"iPhone"});await q("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});await open();
+ ok([await hid(),await ev(`document.getElementById("moved").hidden`)],[false,false],"iPhone notice, with the move tip once there are shifts");await shot("6-iphone");
+ await q("Page.addScriptToEvaluateOnNewDocument",{source:"Object.defineProperty(navigator,'standalone',{value:true})"});await open();ok(await hid(),true,"gone on the Home Screen");
  ok(errs,[],"no errors");console.log(n,"browser checks passed");
 }catch(e){console.log("FAILED after",n,e.message.slice(0,600));process.exitCode=1}finally{c.kill();srv.close();s.close()}

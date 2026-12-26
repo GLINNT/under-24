@@ -9,6 +9,7 @@
  <div class="nav"><button id="prev" aria-label="Week before">&#8592;</button><h2 id="range"></h2><button id="next" aria-label="Week after">&#8594;</button></div>
  <p id="big" role="status"></p><div id="blocks" aria-hidden="true"></div><p id="note"></p><p id="roll"></p>
 </section>
+<section id="iphone" hidden><h2>On an iPhone? Do this first</h2><p>Safari can delete your shifts if you don't open this page for 7 days. To keep them, tap Share, then Add to Home Screen, and always open it from there.</p><p id="moved" hidden>The Home Screen one starts empty. Tap Back up below, then Restore inside it.</p></section>
 <section><h2 id="formTitle">Add a shift</h2>
  <form id="add"><label class="full" id="jobRow">Job<select id="job"></select></label>
  <label class="full">Day<input type="date" id="date" required></label>
@@ -23,7 +24,7 @@
  <form id="addBreak"><label>First day<input type="date" id="bf" required></label><label>Last day<input type="date" id="bt" required></label><button class="full">Add break</button></form></section>
 <section><h2>Your record</h2><p>It's your job to track your hours and to prove you followed the rules. Print this now and then, and keep your pay stubs with it.</p>
  <div class="row"><button id="print">Print or save as PDF</button><button id="csv">Spreadsheet</button><button id="save">Back up</button><button id="load">Restore</button></div><input type="file" id="file" accept=".json,application/json" hidden>
- <p>Everything stays on this device. If you clear your browser, it's gone, so back it up.</p>
+ <p>Everything stays on this device. If you clear your browser or lose your phone, it's gone, so back it up now and then.</p>
  <label class="full">My week starts on<select id="first"><option value="1">Monday</option><option value="0">Sunday</option></select></label></section>
 <section id="rules"><h2>What counts</h2>
  <p>You can work up to 24 hours a week off campus while classes are on. All your jobs add up.</p>
