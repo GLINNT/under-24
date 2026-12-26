@@ -15,4 +15,4 @@ Rules from the [Government of Canada](https://www.canada.ca/en/immigration-refug
 
 Tests: `node test.js`, and `node browser-test.mjs <empty folder>` with Chrome for Testing.
 
-© 2026 GLINNT. All rights reserved.
+© 2026 GLINNT. Code under the [Apache 2.0 licence](LICENSE), font under the [Open Font License](FONT-LICENSE.txt).
