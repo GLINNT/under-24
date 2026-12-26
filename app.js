@@ -7,7 +7,7 @@ const tab = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform
 function valid(s) {
   const D = /^\d{4}-\d\d-\d\d$/, T = /^\d\d:\d\d$/;
   return !!s && s.v === 1 && [0, 1].includes(s.first) && [s.jobs, s.shifts, s.breaks].every(Array.isArray)
-    && s.jobs.every(j => typeof j.id === "string" && typeof j.name === "string" && ["off", "on", "away"].includes(j.kind))
+    && s.jobs.every(j => typeof j.id === "string" && typeof j.name === "string" && ["off", "on", "away", "placement"].includes(j.kind))
     && s.shifts.every(x => typeof x.id === "string" && typeof x.job === "string" && D.test(x.date) && T.test(x.start) && T.test(x.end) && x.unpaid >= 0)
     && s.breaks.every(b => D.test(b.from) && D.test(b.to));
 }
@@ -16,7 +16,7 @@ const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7
 const hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h && r ? `${h} h ${r} min` : h || !r ? `${h} h` : `${r} min`; };
 const nice = (k, o = { weekday: "short", month: "short", day: "numeric" }) => U.day(k).toLocaleDateString("en-CA", o);
 const clock = t => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
-const job = i => data.jobs.find(j => j.id === i) || { name: "Work", kind: "off" }, KIND = { off: "Counts", on: "On campus, doesn't count", away: "Outside Canada, doesn't count" };
+const job = i => data.jobs.find(j => j.id === i) || { name: "Work", kind: "off" }, KIND = { off: "Counts", on: "On campus, doesn't count", away: "Outside Canada, doesn't count", placement: "School placement, not counted" };
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 function row(list, title, small, name, remove) {
   const li = el("li"), s = el("span", title), b = el("button", "Remove"); s.append(el("small", small)); b.setAttribute("aria-label", "Remove " + name); b.onclick = remove; li.append(s, b); list.append(li);
@@ -57,7 +57,7 @@ function paper() {
   const days = U.perDay(data), groups = {}; for (const s of [...data.shifts].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))) (groups[U.weekOf(s.date, data.first)] ??= []).push(s);
   for (const [f, ss] of Object.entries(groups)) {
     const total = Array.from({ length: 7 }, (_, i) => days[U.add(f, i)] || 0).reduce((a, b) => a + b, 0), T = el("table"), H = el("tr"); H.append(...["Day", "Job", "Time", "Unpaid break", "Hours", "Type"].map(x => el("th", x))); T.append(H);
-    for (const s of ss) { const r = el("tr"); r.append(...[nice(s.date), job(s.job).name, `${clock(s.start)} to ${clock(s.end)}`, s.unpaid ? s.unpaid + " min" : "", hm(U.length(s)), { off: "Off campus", on: "On campus", away: "Remote, outside Canada" }[job(s.job).kind]].map(x => el("td", x))); T.append(r); }
+    for (const s of ss) { const r = el("tr"); r.append(...[nice(s.date), job(s.job).name, `${clock(s.start)} to ${clock(s.end)}`, s.unpaid ? s.unpaid + " min" : "", hm(U.length(s)), { off: "Off campus", on: "On campus", away: "Remote, outside Canada", placement: "School placement" }[job(s.job).kind]].map(x => el("td", x))); T.append(r); }
     P.append(el("h2", `Week of ${nice(f, { dateStyle: "long" })}: ${hm(total)} counted off campus`), T);
   }
   if (data.breaks.length) P.append(el("h2", "School breaks entered"), ...data.breaks.map(b => el("p", `${nice(b.from, { dateStyle: "long" })} to ${nice(b.to, { dateStyle: "long" })}`)));

@@ -27,6 +27,8 @@ try{
  for(const x of [390,320,1280]){await q("Emulation.setDeviceMetricsOverride",{width:x,height:844,deviceScaleFactor:1,mobile:x<500});ok(await ev("document.documentElement.scrollWidth<=innerWidth"),true,"no sideways scroll at "+x)}
  await ev("scrollTo(0,0)");await shot("5-desktop");
  const axe=process.env.HOME+"/accessibility-report/axe.min.js";if(fs.existsSync(axe)){await ev(fs.readFileSync(axe,"utf8")+";0");const v=await ev(`axe.run().then(r=>r.violations.map(v=>v.id+": "+v.nodes.map(n=>n.target).join(" ")))`);ok(v,[],"accessibility")}
+ await ev(`{localStorage.clear();data=blank();data.jobs=[{id:"p",name:"Co-op",kind:"placement"}];data.shifts=[{id:"q",date:"2027-01-11",start:"09:00",end:"17:00",unpaid:0,job:"p"}];from="2027-01-11";store()}`);await open();
+ ok([await ev(`data.shifts.length`),await ev(`from="2027-01-11",draw(),document.getElementById("big").textContent`)],[1,"24 h left"],"placement is kept and not counted");
  const hid=()=>ev(`document.getElementById("iphone").hidden`);ok(await hid(),true,"no iPhone notice elsewhere");
  await q("Emulation.setUserAgentOverride",{userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Version/18.5 Mobile/15E148 Safari/604.1",platform:"iPhone"});await q("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});await open();
  ok([await hid(),await ev(`document.getElementById("moved").hidden`)],[false,false],"iPhone notice, with the move tip once there are shifts");await shot("6-iphone");

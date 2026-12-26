@@ -1,6 +1,6 @@
 process.env.TZ = "America/Toronto";
 const { U24: U } = require("./core.js"), A = require("assert"); let n = 0; const ok = (a, b, m) => { A.deepStrictEqual(a, b, m); n++; };
-const J = [{ id: 1, kind: "off" }, { id: 2, kind: "on" }, { id: 3, kind: "away" }, { id: 4, kind: "off" }];
+const J = [{ id: 1, kind: "off" }, { id: 2, kind: "on" }, { id: 3, kind: "away" }, { id: 4, kind: "off" }, { id: 5, kind: "placement" }];
 const S = (date, start, end, unpaid = 0, job = 1) => ({ id: Math.random(), date, start, end, unpaid, job }), D = (shifts, breaks = []) => ({ jobs: J, shifts, breaks });
 ok(U.length(S("2027-01-11", "09:00", "17:00", 30)), 450, "unpaid break");
 ok(U.split(S("2027-01-16", "22:00", "06:00")), [["2027-01-16", 120], ["2027-01-17", 360]], "overnight");
@@ -13,6 +13,7 @@ const wk = "2027-01-11", w = (s, b) => U.week(D(s, b), wk);
 ok(w([S("2027-01-11", "09:00", "21:00"), S("2027-01-13", "09:00", "21:00", 0, 4)]).left, 0, "two jobs, exactly 24");
 ok(w([S("2027-01-11", "09:00", "17:00", 0, 2), S("2027-01-12", "09:00", "17:00", 0, 3)]).total, 0, "on campus and foreign remote don't count");
 ok(w([S("2027-01-11", "09:00", "17:00"), S("2027-01-15", "09:00", "17:00")], [{ from: "2027-01-15", to: "2027-01-20" }]).total, 480, "break days don't count");
+ok(w([S("2027-01-11", "09:00", "17:00", 0, 5), S("2027-01-12", "09:00", "12:00")]).total, 180, "required placement doesn't count, the other job does");
 const b = w([S("2027-01-15", "08:00", "20:00"), S("2027-01-17", "08:00", "16:00"), S("2027-01-18", "08:00", "20:00")]);
 ok([b.total, b.busiest.total], [1200, 1920], "each week is under, 7 days in a row is over");
 const one = S("2027-01-16", "22:00", "06:00"), d = D([one]);

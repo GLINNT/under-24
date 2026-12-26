@@ -19,8 +19,8 @@
 <section><h2>Shifts this week</h2><ul id="shifts"></ul><button id="copy">Copy last week's shifts here</button></section>
 <section><h2>Jobs</h2><ul id="jobs"></ul>
  <form id="addJob"><label class="full">Name<input id="jobName" maxlength="40" required placeholder="Coffee shop"></label>
- <label class="full">Where<select id="jobKind"><option value="off">Off campus in Canada (counts)</option><option value="on">On campus (doesn't count)</option><option value="away">Remote, employer outside Canada (doesn't count)</option></select></label><button class="full">Add job</button></form></section>
-<section><h2>School breaks</h2><p>Off-campus hours are unlimited in your school's scheduled breaks, if you qualify. Add the dates your school lists.</p><ul id="breaks"></ul>
+ <label class="full">Where<select id="jobKind"><option value="off">Off campus in Canada (counts)</option><option value="on">On campus (doesn't count)</option><option value="away">Remote, employer outside Canada (doesn't count)</option><option value="placement">Required co-op or placement (no weekly limit)</option></select></label><button class="full">Add job</button></form></section>
+<section><h2>School breaks</h2><p>Off-campus hours are unlimited in your school's scheduled breaks, if you qualify, for up to 150 days in a row and 180 days a year. Add the dates your school lists.</p><ul id="breaks"></ul>
  <form id="addBreak"><label>First day<input type="date" id="bf" required></label><label>Last day<input type="date" id="bt" required></label><button class="full">Add break</button></form></section>
 <section><h2>Your record</h2><p>It's your job to track your hours and to prove you followed the rules. Print this now and then, and keep your pay stubs with it.</p>
  <div class="row"><button id="print">Print or save as PDF</button><button id="csv">Spreadsheet</button><button id="save">Back up</button><button id="load">Restore</button></div><input type="file" id="file" accept=".json,application/json" hidden>
@@ -30,6 +30,7 @@
  <p>You can work up to 24 hours a week off campus while classes are on. All your jobs add up.</p>
  <p>An hour counts when you're earning wages or commission. Self-employed work counts too.</p>
  <p>Work on campus is separate. So is remote work for an employer outside Canada.</p>
+ <p>A co-op or placement your program requires <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/intern.html">has no weekly limit</a>, so it isn't counted here. It has its own conditions. The <a href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/temporary-residents/study-permits/campus-work.html">officers' manual</a> says full-time students may also work off campus on top of it, so your other jobs still count here.</p>
  <p><b>The rules don't say which day a week starts.</b> That's why this also checks any 7 days in a row. Staying under both is the careful choice.</p>
  <p><b>Weeks that are part break:</b> this counts only the class days. The rules don't explain these weeks, so stay well under or ask your school.</p>
  <p>Going over breaks your study permit conditions. From the Government of Canada: <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/work-off-campus.html">work off campus as an international student</a>. Checked December 26, 2026.</p>
