@@ -78,6 +78,14 @@ $("csv").onclick = () => { const q = s => { s = String(s); if (/^[=+\-@\t\r]/.te
 $("save").onclick = () => download(`under24-backup-${today}.json`, JSON.stringify(data), "application/json");
 $("load").onclick = () => $("file").click();
 $("file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; let s; try { s = JSON.parse(await f.text()); } catch {} if (!valid(s)) return alert("That isn't an Under 24 backup."); if (data.shifts.length && !confirm("Replace what's here with the backup?")) return; data = s; from = U.weekOf(today, data.first); store(); };
-document.addEventListener("visibilitychange", () => { const n = U.key(new Date()); if (!document.hidden && n !== today) { today = n; draw(); } });
+// Open in two tabs? Take in what the other one saved, or the next save here would wipe it.
+function sync() {
+  today = U.key(new Date());
+  if (!broken) try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) data = s; } catch { /* keep what's here */ }
+  draw();
+}
+addEventListener("storage", e => { if (e.key === KEY) sync(); });
+addEventListener("pageshow", e => { if (e.persisted) sync(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
 $("date").value = today; draw();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
