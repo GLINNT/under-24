@@ -18,4 +18,10 @@ const b = w([S("2027-01-15", "08:00", "20:00"), S("2027-01-17", "08:00", "16:00"
 ok([b.total, b.busiest.total], [1200, 1920], "each week is under, 7 days in a row is over");
 const one = S("2027-01-16", "22:00", "06:00"), d = D([one]);
 ok(U.overlaps(d, S("2027-01-17", "05:00", "08:00")), one, "overlap past midnight"); ok(U.overlaps(d, S("2027-01-17", "06:00", "08:00")), undefined, "back to back is fine"); ok(U.overlaps(d, one), undefined, "not with itself");
+// The night a break ends: Sunday isn't counted, but the hours after midnight belong to the first week of classes.
+const xmas = [{ from: "2026-12-23", to: "2027-01-03" }], first = [S("2027-01-06", "17:00", "22:00"), S("2027-01-07", "17:00", "22:00"), S("2027-01-09", "09:00", "15:00"), S("2027-01-10", "09:00", "15:00")];
+const c = U.check(D(first, xmas), S("2027-01-03", "22:00", "06:00"), 1);
+ok([c.free, c.weeks.map(x => [x.from, x.left])], [false, [["2026-12-28", 1440], ["2027-01-04", -240]]], "a shift over Sunday midnight is checked in both weeks");
+ok(U.check(D([], xmas), S("2027-01-02", "09:00", "21:00"), 1).free, true, "all inside the break");
+ok(U.check(D([]), S("2027-01-13", "09:00", "10:00", 90), 1), { weeks: [], free: false }, "nothing worked");
 console.log(n, "checks passed");

@@ -34,5 +34,11 @@
     const span = x => [at(x.date, x.start), at(x.end > x.start ? x.date : add(x.date, 1), x.end)], [a, b] = span(s);
     return data.shifts.filter(x => x.id !== s.id).find(x => { const [c, d] = span(x); return a < d && c < b; });
   }
-  root.U24 = { LIMIT, key, day, add, weekOf, split, length, onBreak, perDay, week, overlaps };
+  // What a new shift does to every week it touches. A Sunday night shift can land in two.
+  function check(data, s, first) {
+    const all = { ...data, shifts: [...data.shifts, s] }, days = split(s).map(p => p[0]);
+    const weeks = [...new Set(days.map(k => weekOf(k, first)))].map(from => ({ from, ...week(all, from) }));
+    return { weeks, free: days.length > 0 && days.every(k => onBreak(k, data.breaks)) };
+  }
+  root.U24 = { LIMIT, key, day, add, weekOf, split, length, onBreak, perDay, week, check, overlaps };
 })(typeof module === "object" ? module.exports : window);

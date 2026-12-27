@@ -35,7 +35,7 @@ function draw() {
   $("iphone").hidden = !tab; $("moved").hidden = !data.shifts.length;
   const L = $("shifts"); L.replaceChildren(); for (const s of mine()) row(L, `${nice(s.date)}, ${hm(U.length(s))}`, `${job(s.job).name}, ${clock(s.start)} to ${clock(s.end)}${s.unpaid ? `, ${s.unpaid} min unpaid` : ""}`, "shift on " + nice(s.date), () => { data.shifts = data.shifts.filter(x => x !== s); store(); });
   if (!L.children.length) L.append(el("li", "Nothing yet.", "empty"));
-  const prev = data.shifts.some(s => U.weekOf(s.date, data.first) === U.add(from, -7)); $("copy").hidden = !prev || mine().length > 0;
+  const prev = data.shifts.some(s => U.weekOf(s.date, data.first) === U.add(from, -7)); $("copy").hidden = !prev || data.shifts.some(s => U.weekOf(s.date, data.first) === from);
   const J = $("jobs"); J.replaceChildren(); for (const j of data.jobs) { const n = data.shifts.filter(s => s.job === j.id).length; row(J, j.name, KIND[j.kind], j.name, () => { if (n && !confirm(`Remove ${j.name} and its ${n} ${n > 1 ? "shifts" : "shift"}?`)) return; data.shifts = data.shifts.filter(s => s.job !== j.id); data.jobs = data.jobs.filter(x => x !== j); store(); }); }
   const keep = $("job").value; $("job").replaceChildren(...data.jobs.map(j => { const o = el("option", j.name); o.value = j.id; return o; })); if (data.jobs.some(j => j.id === keep)) $("job").value = keep; $("jobRow").hidden = data.jobs.length < 2;
   const B = $("breaks"); B.replaceChildren(); for (const b of data.breaks) row(B, `${nice(b.from)} to ${nice(b.to)}`, "Hours don't count", "break from " + nice(b.from), () => { data.breaks = data.breaks.filter(x => x !== b); store(); });
@@ -44,13 +44,14 @@ function draw() {
 const read = () => ({ id: "new", job: $("job").value || "", date: $("date").value, start: $("start").value, end: $("end").value, unpaid: Math.max(0, +$("unpaid").value || 0) });
 function preview() {
   const p = $("preview"), s = read(); p.className = "full"; if (!s.date || !s.start || !s.end) { p.textContent = ""; return; }
-  const f = U.weekOf(s.date, data.first), w = U.week({ ...data, shifts: [...data.shifts, s] }, f), clash = U.overlaps(data, s), night = s.end <= s.start ? ", ending the next day" : "";
+  const { weeks, free } = U.check(data, s, data.first), over = weeks.find(w => w.left < 0), roll = weeks.find(w => w.busiest.total > U.LIMIT), clash = U.overlaps(data, s), night = s.end <= s.start ? ", ending the next day" : "";
   let t = `${hm(U.length(s))}${night}. `;
   if (clash) t += "This overlaps a shift you already saved.";
-  else if (w.left < 0) t += `This puts you ${hm(-w.left)} over that week.`;
-  else if (w.busiest.total > U.LIMIT) t += `You'd be under for the week, but 7 days in a row would reach ${hm(w.busiest.total)}.`;
-  else t += `You'd have ${hm(w.left)} left that week.`;
-  if (clash || w.left < 0) p.className = "full bad"; p.textContent = t;
+  else if (free && job(s.job).kind === "off") t += "It's in a school break, so it isn't counted.";
+  else if (over) t += `This puts you ${hm(-over.left)} over ${over === weeks[1] ? `the next week, from ${nice(over.from)}` : "that week"}.`;
+  else if (roll) t += `You'd be under for the week, but 7 days in a row would reach ${hm(roll.busiest.total)}.`;
+  else if (weeks.length) t += `You'd have ${hm(weeks[0].left)} left that week${weeks[1] ? `, and ${hm(weeks[1].left)} the week after` : ""}.`;
+  if (clash || (over && !(free && job(s.job).kind === "off"))) p.className = "full bad"; p.textContent = t;
 }
 function paper() {
   const P = $("paper"); P.replaceChildren(el("h1", "Record of work hours"), el("p", `Made ${nice(today, { dateStyle: "long" })} with Under 24, from shifts entered by the student. Unofficial.`));
@@ -68,7 +69,7 @@ $("prev").onclick = () => go(U.add(from, -7)); $("next").onclick = () => go(U.ad
 $("add").oninput = preview;
 $("add").onsubmit = e => { e.preventDefault(); const s = read(); if (U.overlaps(data, s) || !U.length(s)) { preview(); if (!U.length(s)) { $("preview").className = "full bad"; $("preview").textContent = "The unpaid break is as long as the shift."; } return; }
   if (!data.jobs.length) data.jobs.push({ id: id(), name: "My job", kind: "off" }); if (!data.jobs.some(j => j.id === s.job)) s.job = data.jobs[0].id; s.id = id(); data.shifts.push(s); from = U.weekOf(s.date, data.first); $("date").value = U.add(s.date, 1); store(); $("preview").className = "full"; $("preview").textContent = `Saved ${nice(s.date)}.`; $("week").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
-$("copy").onclick = () => { for (const s of data.shifts.filter(s => U.weekOf(s.date, data.first) === U.add(from, -7))) data.shifts.push({ ...s, id: id(), date: U.add(s.date, 7) }); store(); };
+$("copy").onclick = () => { for (const s of data.shifts.filter(s => U.weekOf(s.date, data.first) === U.add(from, -7))) { const n = { ...s, id: id(), date: U.add(s.date, 7) }; if (!U.overlaps(data, n)) data.shifts.push(n); } store(); };
 $("addJob").onsubmit = e => { e.preventDefault(); const n = $("jobName").value.trim(); if (!n) return; data.jobs.push({ id: id(), name: n, kind: $("jobKind").value }); e.target.reset(); store(); };
 $("addBreak").onsubmit = e => { e.preventDefault(); let a = $("bf").value, b = $("bt").value; if (b < a) [a, b] = [b, a]; data.breaks.push({ from: a, to: b }); data.breaks.sort((x, y) => x.from.localeCompare(y.from)); e.target.reset(); store(); };
 $("first").onchange = e => { data.first = +e.target.value; from = U.weekOf($("date").value || today, data.first); store(); };
