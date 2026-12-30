@@ -12,6 +12,8 @@ Off-campus work hours for international students in Canada. Add your shifts and 
 - Prints a record you can keep with your pay stubs
 - Free, no account, works without internet. Your shifts stay on your device.
 
+Not sure if a job counts? [What counts toward 24 hours](https://glinnt.github.io/under-24/what-counts.html)
+
 Rules from the [Government of Canada](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/work-off-campus.html), checked December 26, 2026. Unofficial, and not legal advice.
 
 Tests: `node test.js`, and `node browser-test.mjs <empty folder>` with Chrome for Testing.
