@@ -8,6 +8,7 @@ Off-campus work hours for international students in Canada. Add your shifts and 
 - Adds up all your jobs, and handles night shifts and unpaid breaks
 - Also checks any 7 days in a row, because the rules don't say which day a week starts
 - Leaves out on-campus work, work for an employer outside Canada, and your school's scheduled breaks
+- Fills in winter 2027 reading week for 25 Ontario schools, also listed on [one page](https://glinnt.github.io/under-24/reading-week.html)
 - Prints a record you can keep with your pay stubs
 - Free, no account, works without internet. Your shifts stay on your device.
 

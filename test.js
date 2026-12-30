@@ -24,4 +24,12 @@ const c = U.check(D(first, xmas), S("2027-01-03", "22:00", "06:00"), 1);
 ok([c.free, c.weeks.map(x => [x.from, x.left])], [false, [["2026-12-28", 1440], ["2027-01-04", -240]]], "a shift over Sunday midnight is checked in both weeks");
 ok(U.check(D([], xmas), S("2027-01-02", "09:00", "21:00"), 1).free, true, "all inside the break");
 ok(U.check(D([]), S("2027-01-13", "09:00", "10:00", 90), 1), { weeks: [], free: false }, "nothing worked");
+// Every school: real dates in order, all in the winter term, and the same dates printed on the page.
+const SCHOOLS = require("./schools.js"), page = require("fs").readFileSync(__dirname + "/reading-week.html", "utf8");
+ok(new Set(SCHOOLS.map(s => s[0])).size, SCHOOLS.length, "no school twice");
+for (const [, name, a, b, url] of SCHOOLS) {
+  const days = Math.round((U.day(b) - U.day(a)) / 864e5) + 1, long = k => U.day(k).toLocaleDateString("en-CA", { month: "long", day: "numeric" });
+  ok([U.key(U.day(a)), U.key(U.day(b)), days >= 4 && days <= 9, a > "2027-02-12" && b < "2027-03-08", url.startsWith("https://")], [a, b, true, true, true], name);
+  ok(page.includes(`<dt>${name}</dt><dd><b>${long(a)} to ${a.slice(0, 7) === b.slice(0, 7) ? +b.slice(8) : long(b)}</b>`) && page.includes(url.replace(/&/g, "&amp;")), true, name + " on the page");
+}
 console.log(n, "checks passed");

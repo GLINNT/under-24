@@ -72,6 +72,8 @@ $("add").onsubmit = e => { e.preventDefault(); const s = read(); if (U.overlaps(
 $("copy").onclick = () => { for (const s of data.shifts.filter(s => U.weekOf(s.date, data.first) === U.add(from, -7))) { const n = { ...s, id: id(), date: U.add(s.date, 7) }; if (!U.overlaps(data, n)) data.shifts.push(n); } store(); };
 $("addJob").onsubmit = e => { e.preventDefault(); const n = $("jobName").value.trim(); if (!n) return; data.jobs.push({ id: id(), name: n, kind: $("jobKind").value }); e.target.reset(); store(); };
 $("addBreak").onsubmit = e => { e.preventDefault(); let a = $("bf").value, b = $("bt").value; if (b < a) [a, b] = [b, a]; data.breaks.push({ from: a, to: b }); data.breaks.sort((x, y) => x.from.localeCompare(y.from)); e.target.reset(); store(); };
+$("preset").append(...SCHOOLS.map(s => new Option(s[1], s[0])));
+$("preset").onchange = e => { const s = SCHOOLS.find(x => x[0] === e.target.value); $("bf").value = s ? s[2] : ""; $("bt").value = s ? s[3] : ""; };
 $("first").onchange = e => { data.first = +e.target.value; from = U.weekOf($("date").value || today, data.first); store(); };
 $("print").onclick = () => print();
 $("csv").onclick = () => { const q = s => { s = String(s); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }; download("work-hours.csv", "\ufeff" + [["Date", "Job", "Where", "Start", "End", "Unpaid minutes", "Hours"], ...data.shifts.map(s => [s.date, job(s.job).name, KIND[job(s.job).kind], s.start, s.end, s.unpaid, (U.length(s) / 60).toFixed(2)])].map(r => r.map(q).join(",")).join("\r\n"), "text/csv"); };

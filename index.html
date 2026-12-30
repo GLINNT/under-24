@@ -21,7 +21,7 @@
  <form id="addJob"><label class="full">Name<input id="jobName" maxlength="40" required placeholder="Coffee shop"></label>
  <label class="full">Where<select id="jobKind"><option value="off">Off campus in Canada (counts)</option><option value="on">On campus (doesn't count)</option><option value="away">Remote, employer outside Canada (doesn't count)</option><option value="placement">Required co-op or placement (no weekly limit)</option></select></label><button class="full">Add job</button></form></section>
 <section><h2>School breaks</h2><p>Off-campus hours are unlimited in your school's scheduled breaks, if you qualify, for up to 150 days in a row and 180 days a year. Add the dates your school lists.</p><ul id="breaks"></ul>
- <form id="addBreak"><label>First day<input type="date" id="bf" required></label><label>Last day<input type="date" id="bt" required></label><button class="full">Add break</button></form></section>
+ <form id="addBreak"><label class="full">Winter 2027 reading week at<select id="preset"><option value="">Choose your school, or type dates</option></select></label><label>First day<input type="date" id="bf" required></label><label>Last day<input type="date" id="bt" required></label><button class="full">Add break</button></form><p><a href="reading-week.html">Where these reading week dates come from</a></p></section>
 <section><h2>Your record</h2><p>It's your job to track your hours and to prove you followed the rules. Print this now and then, and keep your pay stubs with it.</p>
  <div class="row"><button id="print">Print or save as PDF</button><button id="csv">Spreadsheet</button><button id="save">Back up</button><button id="load">Restore</button></div><input type="file" id="file" accept=".json,application/json" hidden>
  <p>Everything stays on this device. If you clear your browser or lose your phone, it's gone, so back it up now and then.</p>
@@ -37,4 +37,4 @@
  <p><a href="what-counts.html">Does it count? Delivery apps, internships, reading week and more</a></p>
  <p>Unofficial, and not legal advice. Your school's international student office can answer questions about your case.</p></section>
 </main><section id="paper" aria-hidden="true"></section>
-<footer><p>&copy; 2026 GLINNT</p></footer><script src="core.js"></script><script src="app.js"></script></body></html>
+<footer><p>&copy; 2026 GLINNT</p></footer><script src="core.js"></script><script src="schools.js"></script><script src="app.js"></script></body></html>
