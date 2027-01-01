@@ -14,7 +14,7 @@ Off-campus work hours for international students in Canada. Add your shifts and 
 
 Not sure if a job counts? [What counts toward 24 hours](https://glinnt.github.io/under-24/what-counts.html)
 
-Rules from the [Government of Canada](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/work-off-campus.html), checked December 26, 2026. Unofficial, and not legal advice.
+Rules from the [Government of Canada](https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/work/work-off-campus.html), checked January 1, 2027. Unofficial, and not legal advice.
 
 Tests: `node test.js`, and `node browser-test.mjs <empty folder>` with Chrome for Testing.
 
