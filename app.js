@@ -64,11 +64,12 @@ function paper() {
   if (data.breaks.length) P.append(el("h2", "School breaks entered"), ...data.breaks.map(b => el("p", `${nice(b.from, { dateStyle: "long" })} to ${nice(b.to, { dateStyle: "long" })}`)));
 }
 function download(name, text, type) { const a = el("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); }
-const go = f => { from = f; const k = U.weekOf(today, data.first) === f ? today : f; $("date").value = k; draw(); };
+let typing = false; // a shift is half entered
+const go = f => { typing = false; from = f; const k = U.weekOf(today, data.first) === f ? today : f; $("date").value = k; draw(); };
 $("prev").onclick = () => go(U.add(from, -7)); $("next").onclick = () => go(U.add(from, 7));
-$("add").oninput = preview;
+$("add").oninput = () => { typing = true; preview(); };
 $("add").onsubmit = e => { e.preventDefault(); const s = read(); if (U.overlaps(data, s) || !U.length(s)) { preview(); if (!U.length(s)) { $("preview").className = "full bad"; $("preview").textContent = "The unpaid break is as long as the shift."; } return; }
-  if (!data.jobs.length) data.jobs.push({ id: id(), name: "My job", kind: "off" }); if (!data.jobs.some(j => j.id === s.job)) s.job = data.jobs[0].id; s.id = id(); data.shifts.push(s); from = U.weekOf(s.date, data.first); $("date").value = U.add(s.date, 1); store(); $("preview").className = "full"; $("preview").textContent = `Saved ${nice(s.date)}.`; $("week").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
+  if (!data.jobs.length) data.jobs.push({ id: id(), name: "My job", kind: "off" }); if (!data.jobs.some(j => j.id === s.job)) s.job = data.jobs[0].id; s.id = id(); data.shifts.push(s); typing = false; from = U.weekOf(s.date, data.first); $("date").value = U.add(s.date, 1); store(); $("preview").className = "full"; $("preview").textContent = `Saved ${nice(s.date)}.`; $("week").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
 $("copy").onclick = () => { for (const s of data.shifts.filter(s => U.weekOf(s.date, data.first) === U.add(from, -7))) { const n = { ...s, id: id(), date: U.add(s.date, 7) }; if (!U.overlaps(data, n)) data.shifts.push(n); } store(); };
 $("addJob").onsubmit = e => { e.preventDefault(); const n = $("jobName").value.trim(); if (!n) return; data.jobs.push({ id: id(), name: n, kind: $("jobKind").value }); e.target.reset(); store(); };
 $("addBreak").onsubmit = e => { e.preventDefault(); let a = $("bf").value, b = $("bt").value; if (b < a) [a, b] = [b, a]; data.breaks.push({ from: a, to: b }); data.breaks.sort((x, y) => x.from.localeCompare(y.from)); e.target.reset(); store(); };
@@ -82,8 +83,10 @@ $("load").onclick = () => $("file").click();
 $("file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; let s; try { s = JSON.parse(await f.text()); } catch {} if (!valid(s)) return alert("That isn't an Under 24 backup."); if (data.shifts.length && !confirm("Replace what's here with the backup?")) return; data = s; from = U.weekOf(today, data.first); store(); };
 // Open in two tabs? Take in what the other one saved, or the next save here would wipe it.
 function sync() {
-  today = U.key(new Date());
+  const was = today, here = from === U.weekOf(was, data.first); today = U.key(new Date());
   if (!broken) try { const s = JSON.parse(localStorage.getItem(KEY)); if (valid(s)) data = s; } catch { /* keep what's here */ }
+  // Phones keep this open for days: move on to the new week, but leave a half-typed shift alone.
+  if (today !== was) { if (here) from = U.weekOf(today, data.first); if ($("date").value === was && !typing) $("date").value = today; }
   draw();
 }
 addEventListener("storage", e => { if (e.key === KEY) sync(); });
